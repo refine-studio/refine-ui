@@ -103,6 +103,7 @@ const meta = {
           '',
           '- **Numbers**: set `numeric` on the head and the cell, so the digits line up on the right.',
           "- **Selection**: put a [Checkbox](?path=/docs/components-checkbox--docs) in the first cell, and set `data-state='selected'` on a picked row to tint it. The page owns the selection and its batch actions.",
+          '- **Long lists**: `stickyHeader` pins the header row while the body scrolls. Limit the height with `containerClassName`.',
           '- **Small screens**: cells do not wrap, so a wide table scrolls sideways inside its container.',
           '- **Hover**: set `hoverable={false}` on a row that is not a record, such as a group heading.',
           '',
