@@ -114,6 +114,23 @@ const meta = {
     rows: PEOPLE,
   },
   component: DataTable<Person>,
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          'Renders rows under sortable column headers. With `renderDetail`, each row gets a chevron that opens a detail row beneath it. Use the plain [Table](?path=/docs/components-table--docs) when you need neither.',
+          '',
+          '- **Sorting**: a column with a `sortValue` gets a sort button. Text starts A to Z, and a `numeric` column starts with the largest. Empty values go last in both directions.',
+          '- **Sorting happens in the browser**, over the rows you pass, even when you control `sort`. For a list the server sorts and pages, compose `Table` with `TableHeadSortable`.',
+          '- **Details**: one row is open at a time. `expandMultiple` lets several stay open.',
+          '- **Wide tables** scroll sideways, because cells do not wrap. Shorten or wrap a long text with `cellClassName`.',
+          '- **No rows**: say why in `empty`, such as a search without a match.',
+          '',
+          'Search, filters, page links, row selection, row dragging and column resizing are not built in. Place an [Input](?path=/docs/components-input--docs), [Chip](?path=/docs/components-chip--docs) filters and a [Pagination](?path=/docs/components-pagination--docs) around the table, and pass it the rows that remain.',
+        ].join('\n'),
+      },
+    },
+  },
   title: 'Components/Data Table',
 } satisfies Meta<typeof DataTable<Person>>;
 

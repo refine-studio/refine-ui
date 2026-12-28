@@ -27,6 +27,17 @@ const meta = {
       );
     },
   ],
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          'Renders a text input inside a bordered shell, with optional `leading` and `trailing` adornments such as an icon, a unit or a shortcut.',
+          '',
+          'Use `readOnly` for a value the person needs to see but can never change here, such as a slug that is fixed once a tenant is live. It keeps full contrast on a muted ground, takes focus so the value can be copied, and is sent with the form. Use `disabled` for a control that is only unavailable for now. It fades, takes no focus and is not sent.',
+        ].join('\n'),
+      },
+    },
+  },
   title: 'Components/Input',
 } satisfies Meta<typeof Input>;
 

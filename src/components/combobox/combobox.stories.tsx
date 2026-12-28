@@ -94,6 +94,24 @@ const meta = {
       );
     },
   ],
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          'Picks one value from a long list by typing. Use a [Select](?path=/docs/components-select--docs) when the list is short enough to scan. There is no multi-select version.',
+          '',
+          '- **Opening**: the list opens on focus, by click or by Tab. After Escape, typing or the down arrow opens it again.',
+          '- **Filtering**: typing matches the label, the value, the `keywords` and a text `hint`. Pass `query` and `onQueryChange` to filter yourself, for example on a server. The list then shows `options` as given.',
+          '- **Picking**: Enter or a click picks the option, closes the list and shows the value in the field. Click the value to search again, or the ✕ to clear it.',
+          '- **Escape** closes an open list. On a closed list it clears the typed text.',
+          '- **Leaving the field** closes the list and changes no value. The typed text stays until the person clears it or picks an option.',
+          '- **No match** shows `emptyMessage`. With `onCreate`, a Create row offers the typed text as a new option.',
+          '',
+          'Always pass an `aria-label`. The combobox does not read the label, error or disabled state of a surrounding `Field`.',
+        ].join('\n'),
+      },
+    },
+  },
   title: 'Components/Combobox',
 } satisfies Meta<typeof ComboboxDemo>;
 
