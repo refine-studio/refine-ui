@@ -36,6 +36,20 @@ const meta = {
     },
   },
   component: Card,
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          'A raised surface that groups related content about one subject. Keep the text short: a card is the way in to the full content.',
+          '',
+          '- **Clickable cards**: pass `asChild` with a link and `interactive`, so the whole card is one target. Put no button or second link inside it, because a link cannot hold another control.',
+          '- **Actions**: on a card that is not a link, use `CardAction` for the top right corner and `CardFooter` for the bottom edge. Keep them out of `CardContent`.',
+          '- **Images**: `CardMedia` runs the full width. Keep text and icons off the image, where the contrast changes with every picture. When a short mark must sit on it, use a [Badge](?path=/docs/components-badge--docs) in an absolutely positioned wrapper, because each direct child fills the image area.',
+          '- **Small screens**: change the grid around the cards before you change the card.',
+        ].join('\n'),
+      },
+    },
+  },
   title: 'Components/Card',
 } satisfies Meta<typeof Card>;
 

@@ -19,6 +19,26 @@ const meta = {
       );
     },
   ],
+  parameters: {
+    docs: {
+      description: {
+        component: [
+          'Groups a label, a control, a description and an error, and wires their ids and ARIA state together. It connects Input, Textarea, Select, Checkbox, Radio Group, Switch and Slider. [Combobox](?path=/docs/components-combobox--docs) does not read it, so give that one its own `aria-label`.',
+          '',
+          '`Field` shows the state you pass and does not validate. The form owns these rules:',
+          '',
+          '- **Focus**: set `autoFocus` on the first control when the form is the main purpose of the page. Keep the controls in reading order, because Tab follows the markup.',
+          '- **On submit**: check every field, show one `FieldError` per problem, and scroll a long form to the first one.',
+          '- **On blur**: check a field the person has filled in. Leave an untouched field alone.',
+          '- **Errors stay** until the value is right. The text can change while the person types.',
+          '- **Submit stays enabled**, so a click shows what is missing. The one exception is the Next button of a multi-step form, which waits for the required fields of its step.',
+          '- **Confirm only what cannot be undone**, with an [Alert Dialog](?path=/docs/components-alert-dialog--docs).',
+          '',
+          '[Tenant Form](?path=/docs/widgets-tenant-form--docs) shows a whole form that validates on submit.',
+        ].join('\n'),
+      },
+    },
+  },
   render: (args) => {
     return (
       <Field {...args}>

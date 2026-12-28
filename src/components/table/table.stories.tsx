@@ -96,6 +96,20 @@ const meta = {
   },
   component: Table,
   parameters: {
+    docs: {
+      description: {
+        component: [
+          'The table parts, for a list you lay out yourself. [Data Table](?path=/docs/components-data-table--docs) builds sorting and detail rows on top of them.',
+          '',
+          '- **Numbers**: set `numeric` on the head and the cell, so the digits line up on the right.',
+          "- **Selection**: put a [Checkbox](?path=/docs/components-checkbox--docs) in the first cell, and set `data-state='selected'` on a picked row to tint it. The page owns the selection and its batch actions.",
+          '- **Small screens**: cells do not wrap, so a wide table scrolls sideways inside its container.',
+          '- **Hover**: set `hoverable={false}` on a row that is not a record, such as a group heading.',
+          '',
+          'Give every table its loading, empty and error state, as in the stories below.',
+        ].join('\n'),
+      },
+    },
     layout: 'padded',
   },
   title: 'Components/Table',
