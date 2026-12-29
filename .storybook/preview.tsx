@@ -59,18 +59,6 @@ const preview: Preview = {
       theme: refineTheme,
     },
     layout: 'centered',
-    options: {
-      storySort: {
-        order: [
-          'Welcome',
-          'Foundations',
-          ['Principles', 'Logo', 'Colors', 'Typography', 'Shape & Spacing', 'Elevation', 'Motion', 'Modes', 'Icons'],
-          'Components',
-          'Widgets',
-          ['App Shell', 'Page Header', 'Command Menu', 'Tenant Form', 'Settings Screen', 'Sign In Screen'],
-        ],
-      },
-    },
   },
   tags: ['autodocs'],
 };
