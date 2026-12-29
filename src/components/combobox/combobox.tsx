@@ -1,5 +1,5 @@
 import { Command as CommandPrimitive } from 'cmdk';
-import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import {
   RefineIconAddPlus,
@@ -9,6 +9,7 @@ import {
 } from '../../icons/refine-icons';
 import { cn } from '../../lib/cn';
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '../command-menu/command-menu';
+import { type FieldControlProps, useField, useFieldControl } from '../field/field';
 import { Popover, PopoverAnchor, PopoverContent } from '../popover/popover';
 
 export interface ComboboxOption {
@@ -79,7 +80,7 @@ const groupOptions = (options: ComboboxOption[]) => {
 };
 
 /**
- * Picks one value from a long list by typing; arrows move, Enter picks, Escape closes, and `onCreate` adds a "Create" row for an unmatched query.
+ * Picks one value from a long list by typing; arrows move, Enter picks, Escape closes, and `onCreate` adds a "Create" row for an unmatched query. Inside a `Field` it takes over the label, help text, error and disabled state.
  */
 export const Combobox = ({
   'aria-label': ariaLabel,
@@ -87,7 +88,7 @@ export const Combobox = ({
   createLabel = (query) => {
     return `Create “${query}”`;
   },
-  disabled = false,
+  disabled: ownDisabled,
   emptyMessage = 'Nothing matches.',
   leading = <RefineIconSearchMagnifyingGlass aria-hidden className="size-4 shrink-0 text-muted-foreground" />,
   onCreate,
@@ -105,6 +106,18 @@ export const Combobox = ({
   const [uncontrolledQuery, setUncontrolledQuery] = useState('');
   const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const valueRef = useRef<HTMLButtonElement>(null);
+  const isInputFocusedRef = useRef(false);
+  const shouldFocusInputRef = useRef(false);
+  const fallbackId = useId();
+  const field = useField();
+  const {
+    disabled = false,
+    id: valueId = fallbackId,
+    required,
+    ...ariaProps
+  } = useFieldControl<FieldControlProps>({ disabled: ownDisabled });
+  const setControlId = field?.setControlId;
   const isQueryControlled = controlledQuery !== undefined;
   const query = isQueryControlled ? controlledQuery : uncontrolledQuery;
   const selected = options.find((option) => {
@@ -124,6 +137,28 @@ export const Combobox = ({
     !options.some((option) => {
       return option.label.toLowerCase() === trimmed.toLowerCase();
     });
+
+  // cmdk finds its input by an id of its own and moves focus to the list when that id is gone, so the label follows it.
+  useLayoutEffect(() => {
+    if (isShowingChip || !setControlId) return;
+    setControlId(inputRef.current?.id ?? null);
+
+    return () => {
+      setControlId(null);
+    };
+  }, [isShowingChip, setControlId]);
+
+  // The chip and the input replace each other, and a later frame would lose the keys typed before it.
+  useLayoutEffect(() => {
+    if (isShowingChip && isInputFocusedRef.current) {
+      isInputFocusedRef.current = false;
+      valueRef.current?.focus();
+    }
+    if (!isShowingChip && shouldFocusInputRef.current) {
+      shouldFocusInputRef.current = false;
+      inputRef.current?.focus();
+    }
+  }, [isShowingChip]);
 
   /**
    * Writes the query to the caller when controlled, to local state otherwise.
@@ -164,20 +199,16 @@ export const Combobox = ({
    */
   const handleClear = () => {
     onValueChange(null);
+    shouldFocusInputRef.current = true;
     setIsOpen(true);
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
   };
 
   /**
    * Swaps the chip for the field so the user can search again.
    */
   const handleEdit = () => {
+    shouldFocusInputRef.current = true;
     setIsOpen(true);
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
   };
 
   /**
@@ -193,12 +224,21 @@ export const Combobox = ({
     if (event.key === 'ArrowDown' && !isOpen) setIsOpen(true);
   };
 
+  /**
+   * Delete and Backspace clear the picked value, because the ✕ is not a Tab stop; Enter reopens the list.
+   */
+  const handleValueKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    // cmdk takes every Enter inside its root for a pick and cancels the click that the button makes of it.
+    if (event.key === 'Enter') event.stopPropagation();
+    if (event.key !== 'Backspace' && event.key !== 'Delete') return;
+    event.preventDefault();
+    handleClear();
+  };
+
   return (
-    // cmdk names the field through its own label element, which outranks an aria-label on the input.
     <Command
       className={cn('size-auto overflow-visible bg-transparent', className)}
       data-slot="combobox"
-      label={ariaLabel}
       loop
       shouldFilter={false}
     >
@@ -208,6 +248,7 @@ export const Combobox = ({
             className={cn(
               'gap-2 px-3 flex w-full items-center rounded-control border border-input bg-card transition-colors',
               'focus-within:border-gem focus-within:ring-3 focus-within:ring-gem/20',
+              'has-aria-invalid:border-danger has-aria-invalid:focus-within:ring-danger/20',
               disabled && 'pointer-events-none opacity-45',
               SHELL_CLASS_NAME_BY_SIZE[size],
             )}
@@ -218,19 +259,28 @@ export const Combobox = ({
             {isShowingChip ? (
               <>
                 <button
+                  {...ariaProps}
+                  aria-keyshortcuts="Delete Backspace"
+                  aria-labelledby={field ? `${field.labelId} ${valueId}-text` : undefined}
                   className="min-w-0 gap-2 flex flex-1 items-center rounded-inner text-left focus-ring"
                   data-slot="combobox-value"
                   disabled={disabled}
+                  id={valueId}
                   onClick={handleEdit}
+                  onKeyDown={handleValueKeyDown}
+                  ref={valueRef}
                   type="button"
                 >
-                  {renderValue ? renderValue(selected) : <span className="truncate">{selected.label}</span>}
+                  <span className="contents" id={`${valueId}-text`}>
+                    {renderValue ? renderValue(selected) : <span className="truncate">{selected.label}</span>}
+                  </span>
                 </button>
                 <button
                   className="-mr-1 size-6 grid shrink-0 place-items-center rounded-inner text-muted-foreground focus-ring hover:bg-hover hover:text-foreground"
                   data-slot="combobox-clear"
                   disabled={disabled}
                   onClick={handleClear}
+                  tabIndex={-1}
                   title="Clear"
                   type="button"
                 >
@@ -240,18 +290,32 @@ export const Combobox = ({
               </>
             ) : (
               <CommandPrimitive.Input
-                className="min-w-0 h-full flex-1 bg-transparent outline-none placeholder:text-subtle"
-                data-slot="combobox-input"
-                disabled={disabled}
-                onFocus={() => {
-                  setIsOpen(true);
-                }}
+                asChild
                 onKeyDown={handleKeyDown}
                 onValueChange={handleQueryChange}
-                placeholder={selected ? selected.label : placeholder}
                 ref={inputRef}
                 value={query}
-              />
+              >
+                {/* cmdk names the input through its own empty label element, and only props on a child outrank that. */}
+                <input
+                  {...ariaProps}
+                  aria-expanded={isOpen}
+                  aria-label={ariaLabel}
+                  aria-labelledby={ariaLabel ? undefined : field?.labelId}
+                  aria-required={required}
+                  className="min-w-0 h-full flex-1 bg-transparent outline-none placeholder:text-subtle"
+                  data-slot="combobox-input"
+                  disabled={disabled}
+                  onBlur={() => {
+                    isInputFocusedRef.current = false;
+                  }}
+                  onFocus={() => {
+                    isInputFocusedRef.current = true;
+                    setIsOpen(true);
+                  }}
+                  placeholder={selected ? selected.label : placeholder}
+                />
+              </CommandPrimitive.Input>
             )}
           </div>
         </PopoverAnchor>

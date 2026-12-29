@@ -15,6 +15,7 @@ interface FieldContextValue {
   invalid: boolean;
   labelId: string;
   required: boolean;
+  setControlId: (controlId: string | null) => void;
   setHasDescription: (hasDescription: boolean) => void;
   setHasError: (hasError: boolean) => void;
 }
@@ -32,13 +33,14 @@ interface FieldProps extends ComponentProps<'div'> {
  */
 export const Field = ({ className, disabled = false, invalid = false, required = false, ...props }: FieldProps) => {
   const id = useId();
+  const [ownControlId, setControlId] = useState<string | null>(null);
   const [hasDescription, setHasDescription] = useState(false);
   const [hasError, setHasError] = useState(false);
 
   return (
     <FieldContext
       value={{
-        controlId: `${id}-control`,
+        controlId: ownControlId ?? `${id}-control`,
         descriptionId: `${id}-description`,
         disabled,
         errorId: `${id}-error`,
@@ -47,6 +49,7 @@ export const Field = ({ className, disabled = false, invalid = false, required =
         invalid: invalid || hasError,
         labelId: `${id}-label`,
         required,
+        setControlId,
         setHasDescription,
         setHasError,
       }}
@@ -69,7 +72,7 @@ export const useField = () => {
   return use(FieldContext);
 };
 
-interface FieldControlProps {
+export interface FieldControlProps {
   'aria-describedby'?: string;
   'aria-errormessage'?: string;
   'aria-invalid'?: boolean | 'false' | 'true' | 'grammar' | 'spelling';
