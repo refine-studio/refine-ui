@@ -4,6 +4,9 @@ import { useState } from 'react';
 
 import type { ComboboxOption } from './combobox';
 
+import { Button } from '../button/button';
+import { Field, FieldDescription, FieldError, FieldLabel } from '../field/field';
+import { Input } from '../input/input';
 import { Combobox } from './combobox';
 
 const TICKETS: ComboboxOption[] = [
@@ -106,8 +109,9 @@ const meta = {
           '- **Escape** closes an open list. On a closed list it clears the typed text.',
           '- **Leaving the field** closes the list and changes no value. The typed text stays until the person clears it or picks an option.',
           '- **No match** shows `emptyMessage`. With `onCreate`, a Create row offers the typed text as a new option.',
+          '- **After a pick** the cursor stays on the value, and Tab moves on to the next control. Delete or Backspace clears the value.',
           '',
-          'Always pass an `aria-label`. The combobox does not read the label, error or disabled state of a surrounding `Field`.',
+          'Put the combobox in a [Field](?path=/docs/components-field--docs), and it takes over the label, help text, error and disabled state. Without a `Field`, pass an `aria-label`.',
         ].join('\n'),
       },
     },
@@ -155,5 +159,56 @@ export const Sizes: Story = {
         <ComboboxDemo size="lg" />
       </div>
     );
+  },
+};
+
+interface FormDemoProps {
+  disabled?: boolean;
+  error?: string;
+}
+
+/**
+ * Places the combobox between two other controls, so the Tab order of a real form shows.
+ */
+const FormDemo = ({ disabled = false, error }: FormDemoProps) => {
+  const [value, setValue] = useState<string | null>(null);
+
+  return (
+    <form
+      className="gap-4 flex flex-col"
+      onSubmit={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <Field>
+        <FieldLabel>Task</FieldLabel>
+        <Input placeholder="What did you work on?" />
+      </Field>
+      <Field disabled={disabled} required>
+        <FieldLabel>Ticket</FieldLabel>
+        <Combobox onValueChange={setValue} options={TICKETS} placeholder="Search a ticket" value={value} />
+        <FieldDescription>The hours count towards this ticket.</FieldDescription>
+        <FieldError>{value ? undefined : error}</FieldError>
+      </Field>
+      <Button type="submit">Save</Button>
+    </form>
+  );
+};
+
+export const InAField: Story = {
+  render: () => {
+    return <FormDemo />;
+  },
+};
+
+export const InAFieldWithError: Story = {
+  render: () => {
+    return <FormDemo error="Pick a ticket." />;
+  },
+};
+
+export const InADisabledField: Story = {
+  render: () => {
+    return <FormDemo disabled />;
   },
 };

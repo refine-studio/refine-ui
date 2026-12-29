@@ -23,7 +23,7 @@ const meta = {
     docs: {
       description: {
         component: [
-          'Groups a label, a control, a description and an error, and wires their ids and ARIA state together. It connects Input, Textarea, Select, Checkbox, Radio Group, Switch and Slider. [Combobox](?path=/docs/components-combobox--docs) does not read it, so give that one its own `aria-label`.',
+          'Groups a label, a control, a description and an error, and wires their ids and ARIA state together. It connects Input, Textarea, Select, [Combobox](?path=/docs/components-combobox--docs), Checkbox, Radio Group, Switch and Slider.',
           '',
           '`Field` shows the state you pass and does not validate. The form owns these rules:',
           '',
